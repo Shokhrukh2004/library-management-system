@@ -12,12 +12,6 @@ public class OpenApiConfig {
 
     @Bean
     public OpenAPI customOpenAPI() {
-        return new OpenAPI()
-                .addServersItem(new Server()
-                        .url("https://library-management-system-production-b765.up.railway.app")
-                        .description("Production"))
-                .addServersItem(new Server()
-                        .url("http://localhost:8080")
-                        .description("Local Development"));
+        return new OpenAPI();
     }
 }
