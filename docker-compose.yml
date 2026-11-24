@@ -3,42 +3,31 @@ services:
     image: postgres:16
     container_name: library-db
     environment:
-      POSTGRES_DB: librarydb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - library_pgdata:/var/lib/postgresql/data
     ports:
       - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  toxiproxy:                                    # NEW: the fake network cable
-    image: ghcr.io/shopify/toxiproxy
-    container_name: library-toxiproxy
-    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
-    volumes:
-      - ./lab/toxiproxy.json:/config/toxiproxy.json:ro
-    ports:
-      - "8474:8474"
+      test: ["CMD-SHELL", "pg_isready -U postgres -d librarydb"]
+      interval: 5s
+      retries: 10
 
   app:
     build: .
     container_name: library-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "8080:8080"
-    environment:
-      DB_URL: jdbc:postgresql://toxiproxy:5433/librarydb?socketTimeout=3   # CHANGED: was db:5432
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
     depends_on:
       db:
         condition: service_healthy
-      toxiproxy:                                # NEW: start toxiproxy before the app
-        condition: service_started
+
 
 volumes:
-  postgres_data:
+  library_pgdata:
