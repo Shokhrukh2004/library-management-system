@@ -4,5 +4,20 @@
     "listen": "0.0.0.0:5433",
     "upstream": "db:5432",
     "enabled": true
+  },
+
+  {
+    "name": "client_to_app",
+    "listen": "0.0.0.0:8090",
+    "upstream": "app:8080",
+    "enabled": true
+  },
+
+  {
+    "name": "client_to_nginx",
+    "listen": "0.0.0.0:8091",
+    "upstream": "nginx:80",
+    "enabled": true
   }
+
 ]
